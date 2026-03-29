@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Farsça Notları - Vize</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/png" href="ikon.png">
+    <link rel="apple-touch-icon" href="ikon.png">
+
+    <style>
+    
+    .exam-note svg { display: none; }
+
+    
+        * {
+            -webkit-tap-highlight-color: transparent;
+            outline: none !important;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --bg-color: #0d0d0d;
+            --card-bg: #181818;
+            --text-color: #cecece;
+            --fosfor-kirmizi: rgba(255, 68, 68, 0.35);
+            --fosfor-sari: rgba(255, 215, 0, 0.3);
+            --fosfor-mavi: rgba(0, 176, 255, 0.25);
+            --border-color: #262626;
+            --drawer-width: 260px;
+            --header-bg: rgba(13, 13, 13, 0.85);
+            --title-color: #fff;
+            --label-color: #666;
+            --siir-bg: #1e1e1e;
+            --drawer-bg: #121212;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-color: #f5f5f7;
+                --card-bg: #ffffff;
+                --text-color: #333333;
+                --fosfor-kirmizi: rgba(255, 68, 68, 0.2);
+                --fosfor-sari: rgba(255, 215, 0, 0.3);
+                --fosfor-mavi: rgba(0, 176, 255, 0.15);
+                --border-color: #e0e0e0;
+                --header-bg: rgba(245, 245, 247, 0.85);
+                --title-color: #1d1d1f;
+                --label-color: #888;
+                --siir-bg: #f9f9f9;
+                --drawer-bg: #ffffff;
+            }
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0 15px 20px 15px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        header { 
+            position: sticky; top: 0; z-index: 1000;
+            background: var(--header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            padding: 15px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 25px;
+            width: 100vw; display: flex; align-items: center; justify-content: center;
+        }
+
+        .menu-btn {
+            position: absolute; left: 15px; z-index: 1001;
+            background: rgba(128, 128, 128, 0.1); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 6px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .side-drawer {
+            position: fixed; top: 0; left: calc(-1 * var(--drawer-width));
+            width: var(--drawer-width); height: 100%;
+            background: var(--drawer-bg); border-right: 1px solid var(--border-color);
+            z-index: 1002; transition: 0.3s ease-in-out;
+            padding: 60px 20px; box-sizing: border-box;
+            overflow-y: auto;
+        }
+        
+        .side-drawer.open { left: 0; }
+        
+        .drawer-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1001;
+            display: none; backdrop-filter: blur(4px);
+        }
+        
+        .drawer-overlay.show { display: block; }
+        
+        .menu-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 15px; border-radius: 10px;
+            color: var(--text-color); text-decoration: none;
+            font-size: 0.85rem; margin-bottom: 10px;
+            transition: background 0.2s; border: 1px solid transparent;
+            font-weight: 500;
+        }
+        
+        .menu-item:hover { background: rgba(128, 128, 128, 0.1); border-color: var(--border-color); }
+        .menu-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; }
+
+        .active-link-special {
+            background: linear-gradient(45deg, rgba(26, 26, 26, 0.1), rgba(44, 30, 74, 0.1));
+            border: 1px solid #4b307d !important;
+            color: #4b307d;
+        }
+
+        .container { width: 100%; max-width: 500px; }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .header-title svg { width: 22px; height: 22px; fill: var(--label-color); flex-shrink: 0; }
+        .header-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--title-color);
+            letter-spacing: 2px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--title-color);
+            font-size: 1.2rem;
+            margin: 0 0 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .f-red { background-color: var(--fosfor-kirmizi); padding: 0 3px; border-radius: 2px; color: #ff5e5e; display: inline; }
+        .f-yellow { background-color: var(--fosfor-sari); padding: 0 3px; border-radius: 2px; color: #d4af37; display: inline; }
+        .f-blue { background-color: var(--fosfor-mavi); padding: 0 3px; border-radius: 2px; color: #0091ea; display: inline; }
+
+        .info-group { margin-bottom: 15px; }
+        .label { display: block; color: var(--label-color); font-size: 0.75rem; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
+        .content { display: block; font-size: 0.95rem; word-wrap: break-word; }
+
+        .siir-box {
+            background: var(--siir-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .siir-satir { margin-bottom: 15px; text-align: left; }
+        .arapca { font-size: 1.15rem; color: var(--title-color); display: block; margin-bottom: 2px; font-family: 'Inter', sans-serif; }
+        .latin { display: block; font-size: 0.85rem; color: var(--label-color); }
+        .meal { display: block; font-size: 0.85rem; font-style: italic; color: var(--label-color); margin-top: 2px; }
+
+        .footer-section {
+            display: flex; justify-content: center; gap: 8px;
+            padding-top: 10px; width: 100%;
+        }
+
+        .schedule-btn-small {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(98, 70, 234, 0.1);
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.7rem;
+            border: 1px solid rgba(98, 70, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .schedule-btn-small svg { color: #6246ea; width: 14px; height: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="drawer-overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="side-drawer" id="drawer">
+        <a href="#" class="menu-item active-link-special">Farsça Notları</a>
+</div>
+
+<header>
+    <div class="menu-btn" onclick="toggleMenu()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    </div>
+    <div class="header-title">
+        <svg viewBox="0 0 24 24"><path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z"/></svg>
+        <h1>Farsça Notları</h1>
+    </div>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2>Zamirler</h2>
+        <div class="info-group">
+            <span class="label">Kullanım</span>
+            <span class="content">Fiil çekimlerinde ve isim cümlelerinde kullanımı</span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">من <span class="f-blue">(men)</span> | م | am</span>
+                <span class="meal">Ben</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">تو <span class="f-blue">(to)</span> | ی | i</span>
+                <span class="meal">Sen</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">او <span class="f-blue">(o)</span></span>
+                <span class="meal">O</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">ما <span class="f-blue">(mâ)</span> | یم | im</span>
+                <span class="meal">Biz</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">شما <span class="f-blue">(şomâ)</span> | ید | id</span>
+                <span class="meal">Siz</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">ایشان <span class="f-blue">(işân)</span> | ند | end</span>
+                <span class="meal">Onlar</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>İsim Cümlesi (Hest)</h2>
+        <div class="info-group">
+            <span class="label">Özne - Sıfat Yapısı</span>
+            <span class="content">Olumlu bildirme eki kullanımı</span>
+        </div>
+        <div class="siir-box">
+            <div class="siir-satir"><span class="arapca">من .... <span class="f-yellow">هستم (hestem)</span></span></div>
+            <div class="siir-satir"><span class="arapca">تو .... <span class="f-yellow">هستی (hesti)</span></span></div>
+            <div class="siir-satir"><span class="arapca">او .... <span class="f-yellow">هست (heste)</span></span></div>
+            <div class="siir-satir"><span class="arapca">ما .... <span class="f-yellow">هستیم (hestiym)</span></span></div>
+            <div class="siir-satir"><span class="arapca">شما .... <span class="f-yellow">هستید (hestid)</span></span></div>
+            <div class="siir-satir"><span class="arapca">ایشان .... <span class="f-yellow">هستند (hestend)</span></span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Kelime Listesi</h2>
+        <div class="info-group">
+            <span class="content">
+                <span class="f-blue">دانشجو</span> (dânişcû) &rarr; Öğrenci<br>
+                <span class="f-blue">استاد</span> (ustâd) &rarr; Hoca<br>
+                <span class="f-blue">آموزgar</span> (âmûzgâr) &rarr; Öğretmen<br>
+                <span class="f-blue">کارگر</span> (kârger) &rarr; <span class="f-yellow">İşçi</span><br>
+                <span class="f-blue">زن</span> (zen) &rarr; Kadın<br>
+                <span class="f-blue">مرد</span> (merd) &rarr; Erkek<br>
+                <span class="f-red">نیست</span> (nist) &rarr; Değil
+            </span>
+        </div>
+    </div>
+    
+        <div class="card">
+        <h2>İsimler İçin Çoğul Eki</h2>
+        <div class="info-group">
+            <span class="label">Kural</span>
+            <span class="content">
+                <span class="f-yellow">آن (ân)</span>: Canlılar için.<br>
+                <span class="f-yellow">ها (hâ)</span>: Cansızlar için.
+            </span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">خانه (hâne) &rarr; <span class="f-blue">خانه‌ها (hânehâ)</span></span>
+                <span class="meal">Ev &rarr; Evler</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">کلاس (klâs) &rarr; <span class="f-blue">کلاس‌ها (klâshâ)</span></span>
+                <span class="meal">Sınıf &rarr; Sınıflar</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 15px;">
+            <span class="label">İstisnalar & Kaynaştırma</span>
+            <span class="content">
+                <span class="f-red">(-گان / gân)</span>: Kelime sonu "e" ile biterse kullanılır.
+            </span>
+        </div>
+
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">بچه (beççe) &rarr; <span class="f-blue">بچگان (beçgegân)</span></span>
+                <span class="meal">Çocuk &rarr; Çocuklar</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">نویسنده (nüvisende) &rarr; <span class="f-blue">نویسندگان (nüvisendegân)</span></span>
+                <span class="meal">Yazar &rarr; Yazarlar</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Özel Yapılar</h2>
+        <div class="info-group">
+            <span class="label">Vav-ı Madule (Okunmayan Vav)</span>
+            <span class="content">Yazılan fakat telaffuz edilmeyen vav harfi.</span>
+        </div>
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">خواب <span class="f-yellow">(hâb)</span></span>
+                <span class="meal">Uyku</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">خواجه <span class="f-yellow">(hâce)</span></span>
+                <span class="meal">Hocalar / Efendi</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">درخت <span class="f-blue">(diraht)</span></span>
+                <span class="meal">Ağaç</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>İsim Hâl Ekleri</h2>
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="label">Yönelme (-a, -e)</span>
+                <span class="arapca"><span class="f-red">به (be)</span> [Kelime Başı]</span>
+            </div>
+            <div class="siir-satir">
+                <span class="label">Bulunma (-da, -de)</span>
+                <span class="arapca"><span class="f-red">در (der)</span> [Kelime Başı]</span>
+            </div>
+            <div class="siir-satir">
+                <span class="label">Ayrılma (-dan, -den)</span>
+                <span class="arapca"><span class="f-red">از (ez)</span> [Kelime Başı]</span>
+            </div>
+            <div class="siir-satir" style="border-top: 1px solid var(--border-color); pt: 10px;">
+                <span class="label">Belirtme (-ı, -i)</span>
+                <span class="arapca"><span class="f-yellow">را (râ)</span> [Kelime Sonu]</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Mastarlar (Mastar Eki: ن)</h2>
+        <div class="info-group">
+            <span class="label">Kural</span>
+            <span class="content">Mastar ekleri genellikle <span class="f-yellow">-ten</span> veya <span class="f-yellow">-den</span> ile biter.</span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">رفتن <span class="f-blue">(Reften)</span></span>
+                <span class="meal">Gitmek (ر-ف-ت-ن)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">دیدن <span class="f-blue">(Diden)</span></span>
+                <span class="meal">Bakmak/Görmek (د-ی-d-ن)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">آمدن <span class="f-blue">(Âmeden)</span></span>
+                <span class="meal">Gelmek (آ-م-د-ن)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">نشستن <span class="f-blue">(Nişesten)</span></span>
+                <span class="meal">Oturmak (ن-ش-س-ت-ن)</span>
+            </div>
+        </div>
+
+        <div class="exam-note" style="margin-top:10px;">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <span>Not: Mastar ekini (ن) atıp zamir eki ekleyerek çekim yapılır.</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>İsmin Hâl Ekleri (Örnekler)</h2>
+        <div class="info-group">
+            <span class="label">Önemli Hatırlatma</span>
+            <span class="content">3 ek <span class="f-red">başa</span>, 1 ek (râ) <span class="f-red">sona</span> gelir.</span>
+        </div>
+
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="label">Yönelme (به | be)</span>
+                <span class="arapca">من <span class="f-yellow">به</span> استانبول هستم</span>
+                <span class="latin">Men <span class="f-red">be</span> İstanbul hestem</span>
+            </div>
+            <div class="siir-satir">
+                <span class="label">Bulunma (در | der)</span>
+                <span class="arapca">من <span class="f-yellow">در</span> کلاس هستم</span>
+                <span class="latin">Men <span class="f-red">der</span> kelâs hestem</span>
+            </div>
+            <div class="siir-satir">
+                <span class="label">Ayrılma (از | ez)</span>
+                <span class="arapca"><span class="f-yellow">از</span> پزشک</span>
+                <span class="latin"><span class="f-red">Ez</span> pezeşk (Doktordan)</span>
+            </div>
+            <div class="siir-satir" style="border-top: 1px solid var(--border-color); padding-top: 10px;">
+                <span class="label">Belirtme (را | râ)</span>
+                <span class="arapca">پزشک <span class="f-yellow">را</span></span>
+                <span class="latin">Pezeşk <span class="f-red">râ</span> (Doktoru)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Kısa Notlar</h2>
+        <div class="siir-box" style="background: rgba(255, 68, 68, 0.05); border: 1px dashed var(--fosfor-kirmizi);">
+            <div class="siir-satir" style="margin-bottom:0;">
+                <span class="arapca" style="font-size: 1rem;">من آموزگار نیستم دانشجو هستم</span>
+                <span class="meal">Ben öğretmen değil, öğrenciyim.</span>
+            </div>
+        </div>
+        <div class="info-group" style="margin-top:15px;">
+            <span class="label">Kelime</span>
+            <span class="content"><span class="f-blue">پزشک (Pezeşk)</span> &rarr; Doktor</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Yâ-yı Vahdet (یایِ وحدت)</h2>
+        <div class="info-group">
+            <span class="label">Kural</span>
+            <span class="content">Kelimenin sonuna geldiğinde <span class="f-yellow">"herhangi bir"</span> anlamı katar (Teklik).</span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">کتاب <span class="f-blue">(Kitâb)</span></span>
+                <span class="meal">Kitap</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">کتابی <span class="f-blue">(Kitâbî)</span></span>
+                <span class="meal">Herhangi bir kitap</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 15px;">
+            <span class="label">Önemli Not</span>
+            <span class="content">Eğer kelime <span class="f-red">"ه" (he)</span> ile bitiyorsa, ek <span class="f-yellow">"ای" (-î)</span> şeklinde gelir.</span>
+        </div>
+
+        <div class="siir-box" style="background: rgba(0, 176, 255, 0.05);">
+            <div class="siir-satir">
+                <span class="arapca">من به استاد <span class="f-blue">نامه‌ای</span> نوشtem</span>
+                <span class="latin">Men be ostâd <span class="f-red">nâmeh-î</span> neveştem</span>
+                <span class="meal">Ben (üniversite) hocama <span class="f-yellow">bir mektup</span> yazdım.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Fiiller & Kullanımlar</h2>
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">رفten <span class="f-red">(Go)</span> X آمدن <span class="f-blue">(Come)</span></span>
+                <span class="meal">Gitmek X Gelmek</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">خواندن <span class="f-yellow">(Hânden)</span></span>
+                <span class="meal">Okumak / Çalışmak / Kılmak</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">نشستن <span class="f-yellow">(Nişisten)</span></span>
+                <span class="meal">Oturmak</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 10px;">
+            <span class="label">Özel Kullanım (Hânden)</span>
+            <span class="content">
+                * Dersle kullanılırsa: <span class="f-blue">Çalışmak</span><br>
+                * Namazla kullanılırsa: <span class="f-blue">Kılmak</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Uygulama Örnekleri</h2>
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">من از تهران آمدم به خانه رفتم</span>
+                <span class="latin">Men ez Tehrân âmedem be hâne reftem</span>
+                <span class="meal">Tahran'dan geldim eve gittim.</span>
+            </div>
+            <div class="siir-satir" style="border-top: 1px solid var(--border-color); padding-top: 10px;">
+                <span class="arapca">ما کتاب را خواندیم</span>
+                <span class="latin">Mâ kitâb râ hândîm</span>
+                <span class="meal">Biz kitap okuduk.</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top:15px;">
+            <span class="label">Kelime Dağarcığı</span>
+            <span class="content">
+                <span class="f-yellow">نماز (Namâz)</span> &rarr; Namaz<br>
+                <span class="f-yellow">خواجه (Hâce)</span> &rarr; Hoca / Efendi
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Fiil Çekimi (Geçmiş Zaman)</h2>
+        <div class="info-group">
+            <span class="label">Kural</span>
+            <span class="content">Mastar ekindeki <span class="f-red">ن (n)</span> harfi atılıp şahıs eki eklendiğinde geçmiş zaman olur.</span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">رفتن (reften) &rarr; <span class="f-yellow">رفتم (reftem)</span></span>
+                <span class="meal">Gitmek &rarr; Gittim</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">من به خانه رفتم</span>
+                <span class="latin">Men be hâne reftem</span>
+                <span class="meal">Ben eve gittim.</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 15px;">
+            <span class="label">Kelime Bilgisi</span>
+            <span class="content">
+                <span class="f-blue">دانشگاه (Dânişgâh)</span> &rarr; Üniversite<br>
+                <span class="f-blue">نامه (Nâme)</span> &rarr; Mektup
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Zamirlerde Belirtme Hâli</h2>
+        <div class="info-group">
+            <span class="label">⚠️ Önemli İstisna</span>
+            <span class="content">Belirtme hâl eki <span class="f-yellow">را (râ)</span>, <span class="f-blue">من (men)</span> zamiriyle birleştiğinde <span class="f-red">ن</span> harfi düşer.</span>
+        </div>
+        
+        <div class="siir-box" style="background: rgba(255, 68, 68, 0.05); border: 1px dashed var(--fosfor-kirmizi);">
+            <div class="siir-satir">
+                <span class="arapca">من + را &rarr; <span class="f-red">مرا (merâ)</span></span>
+                <span class="meal">Beni</span>
+            </div>
+        </div>
+
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">من تو را دیدم</span>
+                <span class="latin">Men to râ dîdem</span>
+                <span class="meal">Ben seni gördüm.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Günlük Fiiller & Örnekler</h2>
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">خوردن <span class="f-blue">(horden)</span></span>
+                <span class="meal">Yemek (Fiil)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">نوشتن <span class="f-blue">(neveşten)</span></span>
+                <span class="meal">Yazmak</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 15px;">
+            <span class="label">Cümle Yapısı</span>
+            <span class="content">
+                <span class="f-yellow">صبحانه (subhâne)</span> &rarr; Kahvaltı<br>
+                <span class="f-yellow">غذا (ğazâ)</span> &rarr; Yemek / Gıda
+            </span>
+        </div>
+
+        <div class="siir-box" style="background: rgba(0, 176, 255, 0.05);">
+            <div class="siir-satir">
+                <span class="arapca">من در خانه غذا خوردم</span>
+                <span class="latin">Men der hâne ğazâ hordem</span>
+                <span class="meal">Ben evde yemek yedim.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Kelimeler & Fiiller</h2>
+        <div class="info-group">
+            <span class="label">İşaret Sıfatları</span>
+            <span class="content">
+                <span class="f-yellow">این (În)</span> &rarr; Bu<br>
+                <span class="f-yellow">آن (Ân)</span> &rarr; O
+            </span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">کلاس <span class="f-blue">(Kelâs)</span></span>
+                <span class="meal">Sınıf</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">صندلی <span class="f-blue">(Sandalî)</span></span>
+                <span class="meal">Sandalye</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">گفتن <span class="f-blue">(Goften)</span></span>
+                <span class="meal">Söylemek</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">خریدن <span class="f-blue">(Harîden)</span></span>
+                <span class="meal">Satın Almak</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">کمک کردن <span class="f-blue">(Komak kerden)</span></span>
+                <span class="meal">Yardım Etmek</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Soru Ekleri</h2>
+        <div class="info-group">
+            <span class="label">Soru Kalıpları</span>
+            <span class="content">Cümle yapısında en sık kullanılan soru kelimeleri:</span>
+        </div>
+
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca"><span class="f-red">کدام</span> (Kodâm)</span>
+                <span class="meal">Hangi / Hangisi</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca"><span class="f-red">کجا</span> (Kocâ)</span>
+                <span class="meal">Nerede / Nereye</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca"><span class="f-red">چیست</span> (Çîst)</span>
+                <span class="meal">Nedir? (چه + است)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca"><span class="f-red">چرا</span> (Çerâ)</span>
+                <span class="meal">Niçin / Neden?</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca"><span class="f-red">کی</span> (Key)</span>
+                <span class="meal">Ne zaman?</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca"><span class="f-red">چطور</span> (Çetor)</span>
+                <span class="meal">Nasıl?</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca"><span class="f-red">چند</span> (Çend) / <span class="f-red">چندم</span> (Çendom)</span>
+                <span class="meal">Kaç? / Kaçıncı?</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca"><span class="f-red">چقدر</span> (Çekadr)</span>
+                <span class="meal">Ne kadar?</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 15px;">
+            <span class="label">Benzer Anlamlar</span>
+            <span class="content">
+                <span class="f-yellow">چه جور</span> (Çe-cur) & <span class="f-yellow">چه گونه</span> (Çe-gûne) &rarr; Nasıl / Ne tür?
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Sürekli Geçmiş Zaman (Geniş Zaman)</h2>
+        <div class="info-group">
+            <span class="label">Formül</span>
+            <span class="content" style="font-size: 1.1rem; letter-spacing: 1px;">
+                <span class="f-yellow">می (mî)</span> + <span class="f-blue">Fiil Kökü</span> + <span class="f-red">Şahıs Eki</span>
+            </span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">می رفتم <span class="f-blue">(mî-reftem)</span></span>
+                <span class="meal">Gidiyordum / Giderdim</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">می دیدم <span class="f-blue">(mî-dîdem)</span></span>
+                <span class="meal">Bakıyordum / Görüyordum</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">می خرید <span class="f-blue">(mî-herîd)</span></span>
+                <span class="meal">Satın alıyordu / alırdı</span>
+            </div>
+        </div>
+
+        <div class="exam-note" style="margin-top:10px;">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <span>Önemli Not: Olumsuz yapmak için en başa <span class="f-red">ن (ne)</span> eki getirilir.</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Örnek Cümleler</h2>
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">من هر روز به دانشگاه می رفتم</span>
+                <span class="latin">Men her rûz be dânişgâh mî-reftem</span>
+                <span class="meal">Ben her gün üniversiteye gidiyordum.</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">ایشان هر صبح از خانه به مدرسه می آمدند</span>
+                <span class="latin">Îşân her sobh ez hâne be medrese mî-âmedend</span>
+                <span class="meal">Onlar her sabah evden okula geliyorlardı.</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">پدرم از کتابفروشی کتابی می خرید</span>
+                <span class="latin">Pederem ez kitâbfurûşî kitâbî mî-herîd</span>
+                <span class="meal">Babam kitapçıdan bir kitap satın alıyordu.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Fiil Yapıları & Ekler</h2>
+        <div class="info-group">
+            <span class="label">Birleşik Fiil Örneği</span>
+            <span class="content">
+                <span class="f-blue">تماشا کردن (temâşâ kerden)</span> &rarr; İzlemek<br>
+                <span class="f-yellow">تماشا می کردم</span> &rarr; İzliyordum
+            </span>
+        </div>
+
+        <div class="siir-box" style="background: rgba(0, 176, 255, 0.05);">
+            <div class="siir-satir">
+                <span class="arapca">ما هر شب فیلم تماشا می کردیم</span>
+                <span class="latin">Mâ her şeb fîlm temâşâ mî-kerdîm</span>
+                <span class="meal">Biz her gece film izliyorduk.</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 15px;">
+            <span class="label">Çoğul Eki Hatırlatması</span>
+            <span class="content">
+                <span class="f-red">ان (ân)</span> &rarr; Akıllılar (İnsanlar)<br>
+                <span class="f-red">ها (hâ)</span> &rarr; Akılsızlar (Nesne/Hayvan)
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Cümle Çevirileri (📝)</h2>
+        <div class="info-group">
+            <span class="label">Dönmek (Bergeşten)</span>
+            <div class="siir-box">
+                <div class="siir-satir">
+                    <span class="arapca">مادرم هر صبح به کار می‌رفت و هر شب از کار به خانه برمی‌گشت</span>
+                    <span class="latin">Mâderem her sobh be kâr mî-reft ve her şeb ez kâr be hâne ber-mî-geşt.</span>
+                    <span class="meal">Annem her sabah işe gidiyordu ve her akşam işten eve dönüyordu.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-group">
+            <span class="label">Yardım Etmek (Komak Kerden)</span>
+            <div class="siir-box">
+                <div class="siir-satir">
+                    <span class="arapca">من هر زمان به دوستم کمک می‌کردم</span>
+                    <span class="latin">Men her zemân be dûstem komak mî-kerdem.</span>
+                    <span class="meal">Ben her zaman arkadaşıma yardım ediyordum.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-group">
+            <span class="label">Yaşamak (Zindegî Kerden)</span>
+            <div class="siir-box">
+                <div class="siir-satir">
+                    <span class="arapca">ما قبل دو سال در تهران زندگی می‌کردیم</span>
+                    <span class="latin">Mâ kabl-e do sâl der Tehrân zindegî mî-kerdîm.</span>
+                    <span class="meal">Biz iki yıl önce Tahran’da yaşıyorduk.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-group">
+            <span class="label">Ders Çalışmak (Ders Hânden)</span>
+            <div class="siir-box">
+                <div class="siir-satir">
+                    <span class="arapca">ایشان هر روز در کتابخانه درس می‌خواندند</span>
+                    <span class="latin">Îşân her rûz der kitâb-hâne ders mî-hândend.</span>
+                    <span class="meal">Onlar her gün kütüphanede ders çalışıyorlardı.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Kelime Sözlüğü (🔍)</h2>
+        <div class="info-group">
+            <span class="content">
+                <span class="f-blue">ناهار (Nâhâr)</span> &rarr; Öğle yemeği<br>
+                <span class="f-blue">صبحانه (Sobhâne)</span> &rarr; Sabah kahvaltısı<br>
+                <span class="f-yellow">شروع کردن (Şurû' Kerden)</span> &rarr; Başlamak<br>
+                <span class="f-yellow">فکر کردن (Fikr Kerden)</span> &rarr; Düşünmek<br>
+                <span class="f-blue">نوشتن (Neveşten)</span> &rarr; Yazmak<br>
+                <span class="f-blue">گفتن (Goften)</span> &rarr; Söylemek / Demek
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Kelime Notları</h2>
+        <div class="info-group">
+            <span class="label">Fiiller & Eylemler</span>
+            <span class="content">
+                <span class="f-yellow">بود (Bûd)</span> &rarr; Olmak (Geçmiş)<br>
+                <span class="f-yellow">می‌گشتم (Mî-geştem)</span> &rarr; Geziyordum<br>
+                <span class="f-yellow">می‌نشستم (Mî-neşestem)</span> &rarr; Oturuyordum<br>
+                <span class="f-yellow">خواندم (Hândem)</span> &rarr; Okudum<br>
+                <span class="f-yellow">می‌دويدند (Mî-devîdend)</span> &rarr; Koşuyorlardı<br>
+                <span class="f-yellow">خنديدند (Handîdend)</span> &rarr; Güldüler<br>
+                <span class="f-yellow">می‌نوشيد (Mî-nûşîd)</span> &rarr; İçiyordu<br>
+                <span class="f-yellow">گوش می‌دادم (Gûş mî-dâdem)</span> &rarr; Kulak veriyordum (Dinliyordum)
+            </span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">در پارك <span class="f-blue">(Dar park)</span></span>
+                <span class="meal">Parkta</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">در ميدan <span class="f-blue">(Dar meydân)</span></span>
+                <span class="meal">Meydanda</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">در آسمان <span class="f-blue">(Dar âsemân)</span></span>
+                <span class="meal">Gökyüzünde</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">داستان جالب <span class="f-blue">(Dâstân-i câleb)</span></span>
+                <span class="meal">İlginç hikaye / destan</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 15px;">
+            <span class="label">Kısa Bilgiler</span>
+            <span class="content">
+                <span class="f-red">کودکان (Kûdekân)</span> &rarr; Çocuklar<br>
+                <span class="f-red">پرنده‌ها (Parandeh-hâ)</span> &rarr; Kuşlar<br>
+                <span class="f-red">صحبت (Sohbet)</span> &rarr; Sohbet / Konuşma
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Sınav Hazırlık (Soru-Cevap)</h2>
+        <div class="siir-box" style="background: rgba(98, 70, 234, 0.05); border-left: 4px solid #6246ea;">
+            <div class="siir-satir">
+                <span class="label">Soru 1</span>
+                <span class="arapca">دیروز هوا چطور بود؟</span>
+                <span class="latin">Dîrûz hevâ çetor bûd? (Dün hava nasıldı?)</span>
+                <span class="meal" style="color: var(--title-color); font-weight: 500;">Cevap: دیروز هوا خوب بود (Dün hava iyiydi)</span>
+            </div>
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
+            <div class="siir-satir">
+                <span class="label">Soru 2</span>
+                <span class="arapca">من کجا می‌گشتم؟</span>
+                <span class="latin">Men kocâ mî-geştem? (Ben nerede geziyordum?)</span>
+                <span class="meal" style="color: var(--title-color); font-weight: 500;">Cevap: در پارك می‌گشتم (Parkta geziyordum)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Fiil Çekim Örnekleri (Geçmiş Zaman)</h2>
+        <div class="info-group">
+            <span class="label">Kural Hatırlatması</span>
+            <span class="content">Mastar ekinden <span class="f-red">ن (n)</span> harfi atılarak şahıs ekleri getirilir.</span>
+        </div>
+        
+        <div class="siir-box">
+            <div class="siir-satir">
+                <span class="arapca">ما نشستيم <span class="f-blue">(Mâ nişestîm)</span></span>
+                <span class="meal">Biz oturduk (نشستن)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">شما خوانديد <span class="f-blue">(Şomâ hândîd)</span></span>
+                <span class="meal">Siz okudunuz (خواندن)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">او كمك كرد <span class="f-blue">(O komak kerd)</span></span>
+                <span class="meal">O yardım etti (كمك كردن)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">من فكر كردم <span class="f-blue">(Men fikr kerdem)</span></span>
+                <span class="meal">Ben düşündüm (فكر كردن)</span>
+            </div>
+            <div class="siir-satir">
+                <span class="arapca">ما ديديم <span class="f-blue">(Mâ dîdîm)</span></span>
+                <span class="meal">Biz gördük (ديدن)</span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 15px;">
+            <span class="label">Çekim Örneği</span>
+            <span class="content">
+                <span class="f-yellow">گشتن (Geşten)</span> &rarr; <span class="f-red">تو</span> گشتی (Sen gezdin)
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Soru & Uygulama</h2>
+        <div class="siir-box" style="background: rgba(255, 193, 7, 0.05); border-left: 4px solid #ffc107;">
+            <div class="siir-satir">
+                <span class="label">Soru 3</span>
+                <span class="arapca">دوستم چه كاری می كرد؟</span>
+                <span class="latin">(Dostum ne yapıyordu?)</span>
+                <span class="meal" style="color: var(--title-color); font-weight: 500;">
+                    Cevap: دوستم روی صندلی من نشست و كتاب می‌خواند.<br>
+                    <small style="color: #666;">(Dostum sandalyeme oturdu ve kitap okuyordu.)</small>
+                </span>
+            </div>
+        </div>
+
+        <div class="info-group" style="margin-top: 20px;">
+            <span class="label">💡 Teknik Notlar</span>
+            <div class="siir-box">
+                <div class="siir-satir">
+                    <span class="label">Şimdiki/Sürekli Zaman</span>
+                    <span class="content">Başa <span class="f-yellow" style="padding: 2px 8px; border-radius: 4px;">می (mî)</span> eklenir.</span>
+                </div>
+                <div class="siir-satir" style="margin-top: 5px;">
+                    <span class="label">Olumsuzluk</span>
+                    <span class="content">Başa <span class="f-red" style="padding: 2px 8px; border-radius: 4px; color: white;">ن (ne)</span> eklenir.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-section">
+        <a href="https://www.instagram.com/bilginsahiner01" class="schedule-btn-small" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span>Instagram</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    function toggleMenu() {
+        const drawer = document.getElementById('drawer');
+        const overlay = document.getElementById('overlay');
+        drawer.classList.toggle('open');
+        overlay.classList.toggle('show');
+    }
+</script>
+
+</body>
+</html>
